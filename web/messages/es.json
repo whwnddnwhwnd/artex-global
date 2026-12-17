@@ -3380,11 +3380,12 @@
       },
       "thinkingType": {
         "label": "Interruptor de razonamiento · thinking.type",
-        "hint": "Controla si se envía el campo thinking. No enviar = omitir este campo (compatible con modelos que no lo admiten, como MiniMax); Desactivado = enviar disabled; Activado = enviar enabled. Es independiente de la intensidad de abajo.",
+        "hint": "Controla si se envía el campo thinking. No enviar = omitir el campo (compatible con modelos que no lo admiten, como MiniMax); Desactivado = enviar disabled; Activado = enviar enabled; Adaptativo = enviar adaptive. En formato Anthropic, Activado también se envía como adaptive, y los modelos Claude que no pueden desactivar el razonamiento (Opus 5.5, Sonnet 5.5, etc.) siempre reciben adaptive. Es independiente de la intensidad de abajo.",
         "opt": {
           "none": "No enviar (por defecto)",
           "disabled": "Desactivado",
-          "enabled": "Activado"
+          "enabled": "Activado",
+          "adaptive": "Adaptativo (adaptive)"
         }
       },
       "effort": {

@@ -3380,11 +3380,12 @@
       },
       "thinkingType": {
         "label": "思考スイッチ · thinking.type",
-        "hint": "thinking フィールドを送信するかどうかを制御します。送信しない=このフィールドを除いて送信 (MiniMax など未対応のモデルと互換); オフ=disabled を送信; オン=enabled を送信。下の強度とは互いに独立しています。",
+        "hint": "thinking フィールドを送るかどうかを制御します。送らない=このフィールドを省略(MiniMax など非対応モデルと互換);オフ=disabled を送信;オン=enabled を送信;アダプティブ=adaptive を送信。Anthropic 形式ではオンも adaptive として送り、思考をオフにできない Claude モデル(Opus 5.5・Sonnet 5.5 など)には常に adaptive を送ります。下の強度とは独立しています。",
         "opt": {
           "none": "送信しない(デフォルト)",
           "disabled": "オフ",
-          "enabled": "オン"
+          "enabled": "オン",
+          "adaptive": "アダプティブ(adaptive)"
         }
       },
       "effort": {

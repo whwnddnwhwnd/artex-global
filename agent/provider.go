@@ -268,6 +268,10 @@ func (c Config) NewProvider() (llm.Provider, error) {
 	// 思考开关与强度两个字段各自透传(空 = 该字段不发送)。二者解耦:
 	// 可只发 thinking.type、只发 effort、都发、或都不发。
 	lc.ThinkingType = c.ThinkingType
+	if c.Format == llm.FormatAnthropic {
+		// 모델이 거부하는 thinking 값을 받는 값으로 바꾼다(modelcompat.go).
+		lc.ThinkingType = normalizeAnthropicThinking(c.Model, c.ReasoningEffort, c.ThinkingType)
+	}
 	lc.ReasoningEffort = c.ReasoningEffort
 	// 输出上限的字段名选择(空 = 用 max_tokens)。上限的「值」不在这里:它每轮随
 	// agentcore.Options.MaxTokens 走,provider 只决定把它塞进哪个键。
@@ -280,7 +284,11 @@ func (c Config) NewProvider() (llm.Provider, error) {
 	if c.RatePerSecond > 0 || c.RatePerMinute > 0 {
 		lc.RateLimit = &llm.RateLimit{PerSecond: c.RatePerSecond, PerMinute: c.RatePerMinute}
 	}
-	return llm.NewProvider(lc)
+	p, err := llm.NewProvider(lc)
+	if err != nil {
+		return nil, err
+	}
+	return wrapModelCompat(p, c), nil
 }
 
 // IsQuotaExhaustedMessage deliberately recognizes only explicit balance,

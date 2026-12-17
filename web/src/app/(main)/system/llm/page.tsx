@@ -289,6 +289,7 @@ function ProfileSheet({
     { value: NONE, label: t("profile.thinkingType.opt.none") },
     { value: "disabled", label: t("profile.thinkingType.opt.disabled") },
     { value: "enabled", label: t("profile.thinkingType.opt.enabled") },
+    { value: "adaptive", label: t("profile.thinkingType.opt.adaptive") },
   ];
   const MAX_TOKENS_FIELDS: { value: string; label: string }[] = [
     { value: NONE, label: t("profile.maxTokensField.opt.default") },

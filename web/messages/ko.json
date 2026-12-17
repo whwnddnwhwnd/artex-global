@@ -3380,11 +3380,12 @@
       },
       "thinkingType": {
         "label": "사고 스위치 · thinking.type",
-        "hint": "thinking 필드를 보낼지 제어합니다. 보내지 않음=이 필드를 빼고 보냄(MiniMax 등 지원하지 않는 모델과 호환); 끔=disabled 전송; 켬=enabled 전송. 아래 강도와는 서로 독립입니다.",
+        "hint": "thinking 필드를 보낼지 제어합니다. 보내지 않음=이 필드를 빼고 보냄(MiniMax 등 지원하지 않는 모델과 호환); 끔=disabled 전송; 켬=enabled 전송; 적응형=adaptive 전송. Anthropic 형식에서는 켬도 adaptive 로 보내며, 사고를 끌 수 없는 Claude 모델(Opus 5.5·Sonnet 5.5 등)에는 항상 adaptive 를 보냅니다. 아래 강도와는 서로 독립입니다.",
         "opt": {
           "none": "보내지 않음(기본)",
           "disabled": "끔",
-          "enabled": "켬"
+          "enabled": "켬",
+          "adaptive": "적응형(adaptive)"
         }
       },
       "effort": {

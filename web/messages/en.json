@@ -3380,11 +3380,12 @@
       },
       "thinkingType": {
         "label": "Thinking switch · thinking.type",
-        "hint": "Controls whether the thinking field is sent. Don't send = omit this field (compatible with models that don't support it, such as MiniMax); Off = send disabled; On = send enabled. Independent of the effort below.",
+        "hint": "Controls whether the thinking field is sent. Don't send = omit this field (compatible with models that don't support it, such as MiniMax); Off = send disabled; On = send enabled; Adaptive = send adaptive. In Anthropic format, On is also sent as adaptive, and Claude models that cannot turn thinking off (Opus 5.5, Sonnet 5.5, etc.) always get adaptive. Independent of the effort below.",
         "opt": {
           "none": "Don't send (default)",
           "disabled": "Off",
-          "enabled": "On"
+          "enabled": "On",
+          "adaptive": "Adaptive"
         }
       },
       "effort": {
