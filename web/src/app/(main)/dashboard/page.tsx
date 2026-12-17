@@ -23,6 +23,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Progress } from "@/components/ui/progress";
 import { api } from "@/lib/api";
+import { useTerminalText } from "@/lib/terminal-i18n";
 import type {
   Activity,
   Agent,
@@ -118,6 +119,7 @@ function SectionTitle({
 export default function DashboardPage() {
   const t = useTranslations("dashboard");
   const tStatus = useTranslations("status");
+  const terminalText = useTerminalText();
   const rel = (ts?: string | number) => {
     const v = fmtRel(ts);
     return v === null ? "—" : t("ago", { value: v });
@@ -917,7 +919,9 @@ export default function DashboardPage() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="text-[11px] font-medium">{kindLabel(a)}</div>
-                    <div className="mt-0.5 truncate text-[10px] text-muted-foreground">{a.summary}</div>
+                    <div className="mt-0.5 truncate text-[10px] text-muted-foreground">
+                      {terminalText.summary(a) ?? a.summary}
+                    </div>
                   </div>
                   <div className="shrink-0 text-right">
                     <Badge variant="outline" className="px-1.5 py-0 text-[9px] text-muted-foreground">

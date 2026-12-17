@@ -983,6 +983,9 @@ CREATE TABLE IF NOT EXISTS conversation_activities (
     cache_write_tokens INTEGER,
     created_at         TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- 종료 행(kind='result')의 구조화 정보(terminal). 요약·상세는 에이전트 입력용 원문을
+-- 유지하고, 화면은 이 값을 보는 사람의 언어로 그린다(activity.metadata 와 같은 용도).
+ALTER TABLE conversation_activities ADD COLUMN IF NOT EXISTS metadata JSONB NOT NULL DEFAULT '{}';
 CREATE INDEX IF NOT EXISTS idx_conv_act ON conversation_activities(conversation_id, id);
 CREATE INDEX IF NOT EXISTS idx_conv_act_tool_call ON conversation_activities(conversation_id, tool_use_id, id)
   WHERE kind IN ('tool_use', 'tool_result');

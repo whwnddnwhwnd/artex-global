@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { getDateLocale } from "@/i18n/datetime";
 import { api } from "@/lib/api";
+import { useTerminalText } from "@/lib/terminal-i18n";
 import type { Activity, InterceptPending } from "@/lib/types";
 
 // ---- per-agent lane color (planner + work#1/#2/#3 …) ---------------------------
@@ -658,7 +659,12 @@ function UserRow({
 function AnswerBlock({ step, getDetail }: { step: Activity; getDetail: (seq: number) => Promise<string> }) {
   const [ref, inView] = useInView();
   const [full, setFull] = React.useState<string | null>(null);
+  // 종료·중단 행은 metadata.terminal 로 화면 언어에 맞춰 다시 그린다(원문은 에이전트 입력용).
+  const terminal = useTerminalText();
+  const localized = React.useMemo(() => terminal.detail(step), [terminal, step]);
+  const summary = React.useMemo(() => terminal.summary(step) ?? step.summary, [terminal, step]);
   React.useEffect(() => {
+    if (localized != null) return; // the localized text is built from metadata; no fetch needed
     if (!inView) return; // fetch the full answer only when it nears view
     let live = true;
     getDetail(step.seq)
@@ -671,7 +677,8 @@ function AnswerBlock({ step, getDetail }: { step: Activity; getDetail: (seq: num
     return () => {
       live = false;
     };
-  }, [inView, step.seq, getDetail, step.summary]);
+  }, [inView, step.seq, getDetail, step.summary, localized]);
+  const text = localized ?? full ?? summary;
   return (
     <div ref={ref} className="mb-2 mt-1 flex min-w-0 flex-col gap-1">
       <div
@@ -680,11 +687,7 @@ function AnswerBlock({ step, getDetail }: { step: Activity; getDetail: (seq: num
           (step.is_error ? "text-sm text-red-600 dark:text-red-400" : "")
         }
       >
-        {step.is_error ? (
-          <span className="whitespace-pre-wrap">{full ?? step.summary}</span>
-        ) : (
-          <Markdown text={full ?? step.summary} />
-        )}
+        {step.is_error ? <span className="whitespace-pre-wrap">{text}</span> : <Markdown text={text} />}
       </div>
       <ActivityTime ts={step.ts} />
     </div>

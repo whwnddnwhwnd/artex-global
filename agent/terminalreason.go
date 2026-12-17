@@ -2,6 +2,7 @@ package agent
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -158,4 +159,83 @@ func roundDur(d time.Duration) string {
 	default:
 		return d.Round(time.Minute).String()
 	}
+}
+
+// TerminalInfo is the structured twin of terminalText. The summary/detail strings
+// stay in the upstream wording because planners read result rows back as input;
+// the UI renders this struct (activity metadata "terminal") in the viewer's
+// language instead, so localizing the display never touches the agent's input.
+type TerminalInfo struct {
+	Reason        string `json:"reason"`
+	Aborted       bool   `json:"aborted,omitempty"`
+	AbortCode     string `json:"abort_code,omitempty"`
+	AbortText     string `json:"abort_text,omitempty"` // only for codes without a fixed text ("other")
+	Stage         string `json:"stage,omitempty"`      // "streaming" | "tools" (aborted runs only)
+	Turns         int    `json:"turns,omitempty"`
+	DurationMs    int64  `json:"duration_ms,omitempty"`
+	Error         string `json:"error,omitempty"`
+	PartialOutput string `json:"partial_output,omitempty"`
+	Tool          string `json:"tool,omitempty"`
+	ToolPending   bool   `json:"tool_pending,omitempty"`
+	ToolElapsedMs int64  `json:"tool_elapsed_ms,omitempty"`
+	ToolInput     string `json:"tool_input,omitempty"`
+}
+
+// terminalMeta builds the activity metadata for a terminal row rendered by
+// terminalText. It mirrors terminalText's branching so both describe the same run.
+func terminalMeta(ctx context.Context, term *harness.Terminal, tr *runTrace) json.RawMessage {
+	reason := term.Reason
+	aborted := reason == harness.ReasonAbortedStreaming || reason == harness.ReasonAbortedTools
+	if reason == "" && ctx.Err() != nil {
+		aborted = true
+	}
+	info := TerminalInfo{Reason: terminalReasonLabel(reason), Aborted: aborted, Turns: term.Turns}
+	if aborted {
+		if code, _, text, ok := AbortReason(ctx); ok {
+			info.AbortCode = code
+			if code == "other" {
+				info.AbortText = firstLine(text, 300)
+			}
+		}
+		switch reason {
+		case harness.ReasonAbortedStreaming:
+			info.Stage = "streaming"
+		case harness.ReasonAbortedTools:
+			info.Stage = "tools"
+		}
+		info.PartialOutput = clipRunes(strings.TrimSpace(term.Text), 8000)
+	}
+	if term.Err != nil {
+		info.Error = clipRunes(term.Err.Error(), 1000)
+	}
+	if !tr.startedAt.IsZero() {
+		info.DurationMs = time.Since(tr.startedAt).Milliseconds()
+	}
+	if tr.name != "" {
+		info.Tool, info.ToolPending = tr.name, tr.pending
+		if tr.pending {
+			info.ToolElapsedMs = time.Since(tr.at).Milliseconds()
+			info.ToolInput = firstLine(tr.input, 300)
+		}
+	}
+	b, err := json.Marshal(map[string]TerminalInfo{"terminal": info})
+	if err != nil {
+		return nil
+	}
+	return b
+}
+
+func clipRunes(s string, max int) string {
+	r := []rune(s)
+	if len(r) <= max {
+		return s
+	}
+	return string(r[:max]) + "…"
+}
+
+// runErrorMeta tags a provider/run failure row so the UI can label it in the
+// viewer's language; the summary keeps the upstream wording for agent input.
+func runErrorMeta(err error) json.RawMessage {
+	b, _ := json.Marshal(map[string]TerminalInfo{"terminal": {Reason: "run_error", Error: clipRunes(err.Error(), 1000)}})
+	return b
 }

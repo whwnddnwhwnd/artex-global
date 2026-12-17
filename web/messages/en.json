@@ -3854,5 +3854,138 @@
     "evidence": "Evidence",
     "rootCause": "Root Cause Analysis",
     "remediation": "Remediation"
+  },
+  "terminalReason": {
+    "summary": {
+      "aborted": "(Run interrupted: {cause}; stopped during {stage}{progress}, not finished)",
+      "budget": "(Run budget limit reached ({reason}); wrapped up and recorded facts{progress}; no text summary this run)",
+      "noText": "(No text summary, final state {reason}: {hint})",
+      "runError": "Run error: {error}"
+    },
+    "stage": {
+      "streaming": "model output",
+      "tools": "tool execution",
+      "running": "execution"
+    },
+    "progress": {
+      "prefix": ", ran {parts}",
+      "turns": "{n} turns"
+    },
+    "noCause": "Could not determine the cancellation reason",
+    "detail": {
+      "state": "Final state",
+      "abortReason": "Interruption reason",
+      "abortUnknown": "Unavailable; the canceller may not have attached a named cause via context.WithCancelCause",
+      "error": "Underlying error",
+      "partial": "Partial output generated before cancellation",
+      "turns": "Executed",
+      "turnsValue": "{n} model turns",
+      "duration": "Run time",
+      "tokens": "Total tokens",
+      "tokensValue": "input {i} / output {o} / cache read {cr} / cache write {cw}",
+      "toolCalls": "Tool calls",
+      "toolNone": "This run ended before making any tool call",
+      "toolPending": "Tool running at interruption",
+      "toolPendingValue": "(ran {elapsed}, **no result returned**)",
+      "toolDone": "Last tool before interruption",
+      "toolDoneValue": "(returned normally)"
+    },
+    "hint": {
+      "completed": "The model ended this turn normally but left no text summary; facts and assets follow this turn's tool call records",
+      "max_turns": "Hit the turn limit (MaxTurns): the SDK ran the wrap-up and recorded facts and assets; the intent is marked exhausted so the planner can change direction, not treated as a failure",
+      "timeout": "Hit the single-run time budget (MaxDuration): running tools are interrupted and the run wraps up in place, recording identified facts and assets; the intent is marked exhausted",
+      "model_error": "The model or API call failed (network, auth, rate limit, provider 5xx, etc.); after retries run out the intent is marked blocked. A transport failure means this intent was barely explored; check its trace (get_worker_trace) before reassigning or changing approach",
+      "blocking_limit": "Context length hit the hard limit and the request was blocked before sending; narrow the intent or shrink tool output",
+      "prompt_too_long": "The prompt is too long and context-compaction retries are exhausted; the run cannot continue",
+      "image_error": "The current model does not support this turn's multimodal content; switch to a vision-capable model or avoid tools returning images",
+      "stop_hook_prevented": "A Stop hook blocked this turn from ending and the run could not continue; check whether the task Guard rules are too strict",
+      "hook_stopped": "A tool or hook stopped execution, e.g. an out-of-scope target or a forbidden command; check the block note in the last tool_result",
+      "aborted_streaming": "The run was canceled while the model output was streaming",
+      "aborted_tools": "The run was canceled during tool execution",
+      "context_canceled": "The run context was canceled but no Terminal event was produced underneath",
+      "unknown": "Unknown final state; the harness may have added a TerminalReason, please extend reasonHint"
+    },
+    "cause": {
+      "paused_by_user": {
+        "short": "The user paused the task",
+        "text": "The user paused the task through the task control API (POST /api/tasks/{id}/control, action=pause). This Planner/Worker run was canceled; running intents return to the frontier (open) and are claimed again and rerun from the start when the task resumes"
+      },
+      "paused_by_orchestrator": {
+        "short": "The orchestration Agent paused the task",
+        "text": "The orchestration Agent paused this task with the pause_task tool. This Planner/Worker run was canceled; running intents return to the frontier (open) and rerun after resuming"
+      },
+      "task_deleted": {
+        "short": "The task was deleted",
+        "text": "The task is being deleted (DELETE /api/tasks/{id}); the delete barrier canceled its running Planner, Worker and main Agent, and this run's results will not be used"
+      },
+      "paused_on_reload": {
+        "short": "The backend restored the task's paused state",
+        "text": "On startup the backend restored the task's pause from the state persisted in the database. This run was canceled; normally no Agent is running during restore"
+      },
+      "goal_met": {
+        "short": "The planner judged the task goal met",
+        "text": "The planner judged the task goal met, set the task to done, then canceled Workers still running; those intents are marked stopped, not failed"
+      },
+      "settle_drain_timeout": {
+        "short": "The task-timeout wrap-up wait ran out",
+        "text": "After the task hit its timeout it waited for running Workers to wrap up gracefully, but the 90-second drain grace was not enough, so they were hard-canceled; intents are marked exhausted and facts and assets already written during wrap-up are kept"
+      },
+      "killed_by_planner": {
+        "short": "The planner terminated this intent",
+        "text": "The planner terminated this intent with kill_work, which usually means it went off track or is no longer worth pursuing; the intent is marked stopped and will not be reclaimed automatically"
+      },
+      "work_paused_by_user": {
+        "short": "The user paused this Worker intent",
+        "text": "The user paused the running Worker. This call was canceled and the intent became paused; recorded intents, facts, vulnerabilities and activity are all kept, and it reruns from the start after resuming"
+      },
+      "work_cancelled_by_user": {
+        "short": "The user deleted this Worker intent",
+        "text": "The user deleted the running Worker. This call was canceled; after the Worker leaves its write section, the server handles the intent by the chosen delete mode: a soft delete only marks it deleted and keeps all output, a hard delete cascades to remove the intent and downstream nodes supported only by it"
+      },
+      "work_finished": {
+        "short": "The Worker finished normally and released its context",
+        "text": "The Worker finished normally and the engine released its context in detachWork. This is not an interruption; if it appears in an interruption message, cancellation raced with the wrap-up event"
+      },
+      "paused_race_guard": {
+        "short": "New runs refused while the task is paused",
+        "text": "While the task is paused the engine refuses to issue a new execution context, preventing a race between claim and pause from starting a Worker; claimed intents return to the frontier"
+      },
+      "chat_stopped_by_user": {
+        "short": "The user stopped this conversation turn",
+        "text": "The user clicked stop and ended this main Agent or conversation Agent run. Activity already produced is kept and you can send the next message"
+      },
+      "chat_paused_with_task": {
+        "short": "Pausing the task stopped the main Agent conversation",
+        "text": "When the user paused the task, the running main Agent conversation was canceled too. Activity already produced is kept; this message is not replayed automatically after resuming"
+      },
+      "chat_turn_finished": {
+        "short": "This conversation turn finished normally and released its context",
+        "text": "This conversation turn finished normally and the server is releasing its context. This is not an interruption; if it appears in an interruption message, cancellation raced with the wrap-up event"
+      },
+      "shutdown": {
+        "short": "The backend process is shutting down",
+        "text": "The backend process received SIGINT or SIGTERM and is restarting, updating or shutting down. All running Agents are canceled; intents left running are reset to open and rerun after restart"
+      },
+      "run_hard_timeout": {
+        "short": "The single-run hard timeout fired",
+        "text": "A single run exceeded its soft time budget plus extra grace, meaning a model request or a tool did not return for a long time and the normal turn-boundary wrap-up could not run. Focus on the last tool call that had not returned before the interruption"
+      },
+      "queued_for_admission": {
+        "short": "The task is waiting for run admission",
+        "text": "The task is waiting for the concurrency queue or for its admission state to commit, so this run stopped; intents are claimed again only after it gets a run slot"
+      },
+      "llm_unavailable_queued": {
+        "short": "LLM unavailable, task queued",
+        "text": "The task currently cannot resolve a runnable Planner/Worker LLM and released its concurrency slot; it continues in queue order once the configuration recovers"
+      },
+      "deadline_exceeded": {
+        "short": "The upstream context hit its deadline",
+        "text": "The upstream context hit its deadline, but the setter did not attach a named cause via WithTimeoutCause"
+      },
+      "canceled_no_cause": {
+        "short": "The canceller attached no named cause",
+        "text": "The upstream context was canceled, but the canceller did not attach a named cause via context.WithCancelCause; register the cause in agent/cancelcause.go and wire it to that cancellation point"
+      }
+    }
   }
 }

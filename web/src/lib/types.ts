@@ -650,6 +650,7 @@ export interface Activity {
   detail?: string;
   metadata?: {
     llm_transition?: LLMTransition;
+    terminal?: TerminalInfo;
   };
   source_task_id?: string;
   inherited?: boolean;
@@ -659,6 +660,24 @@ export interface Activity {
   output_tokens?: number;
   cache_read_tokens?: number;
   cache_write_tokens?: number;
+}
+
+// 실행 종료 행(kind="result")의 구조화 정보. 백엔드 agent/terminalreason.go 의
+// TerminalInfo 와 같은 모양이며, 화면은 이 값으로 종료·중단 사유를 번역해 보여 준다.
+export interface TerminalInfo {
+  reason: string;
+  aborted?: boolean;
+  abort_code?: string;
+  abort_text?: string;
+  stage?: "streaming" | "tools";
+  turns?: number;
+  duration_ms?: number;
+  error?: string;
+  partial_output?: string;
+  tool?: string;
+  tool_pending?: boolean;
+  tool_elapsed_ms?: number;
+  tool_input?: string;
 }
 
 export interface LLMAuditProfile {

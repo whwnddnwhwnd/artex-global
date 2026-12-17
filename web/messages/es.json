@@ -3854,5 +3854,138 @@
     "evidence": "Evidencias",
     "rootCause": "Análisis de causa raíz",
     "remediation": "Recomendaciones de corrección"
+  },
+  "terminalReason": {
+    "summary": {
+      "aborted": "(Ejecución interrumpida: {cause}; detenida durante {stage}{progress}, sin terminar)",
+      "budget": "(Se alcanzó el límite de presupuesto ({reason}); se cerró y se registraron los hechos{progress}; sin resumen de texto en esta ejecución)",
+      "noText": "(Sin resumen de texto, estado final {reason}: {hint})",
+      "runError": "Error de ejecución: {error}"
+    },
+    "stage": {
+      "streaming": "la salida del modelo",
+      "tools": "la ejecución de herramientas",
+      "running": "la ejecución"
+    },
+    "progress": {
+      "prefix": ", se ejecutó {parts}",
+      "turns": "{n} turnos"
+    },
+    "noCause": "No se pudo determinar el motivo de la cancelación",
+    "detail": {
+      "state": "Estado final",
+      "abortReason": "Motivo de la interrupción",
+      "abortUnknown": "No disponible; quien canceló quizá no adjuntó un motivo con nombre mediante context.WithCancelCause",
+      "error": "Error subyacente",
+      "partial": "Salida parcial generada antes de la cancelación",
+      "turns": "Ejecutado",
+      "turnsValue": "{n} turnos del modelo",
+      "duration": "Duración de la ejecución",
+      "tokens": "Tokens acumulados",
+      "tokensValue": "entrada {i} / salida {o} / lectura de caché {cr} / escritura de caché {cw}",
+      "toolCalls": "Llamadas a herramientas",
+      "toolNone": "Esta ejecución terminó sin llamar a ninguna herramienta",
+      "toolPending": "Herramienta en ejecución al interrumpir",
+      "toolPendingValue": "(se ejecutó {elapsed}, **sin resultado**)",
+      "toolDone": "Última herramienta antes de la interrupción",
+      "toolDoneValue": "(devolvió normalmente)"
+    },
+    "hint": {
+      "completed": "El modelo terminó este turno con normalidad pero no dejó resumen de texto; los hechos y activos se basan en los registros de llamadas de este turno",
+      "max_turns": "Se alcanzó el límite de turnos (MaxTurns): el SDK ejecutó el cierre y registró hechos y activos; la intención se marca como exhausted para que el planificador cambie de dirección, no como fallo",
+      "timeout": "Se alcanzó el presupuesto de tiempo de una ejecución (MaxDuration): se interrumpen las herramientas en curso y se cierra en el acto registrando los hechos y activos identificados; la intención se marca como exhausted",
+      "model_error": "Falló la llamada al modelo o a la API (red, autenticación, límite de tasa, 5xx del proveedor, etc.); al agotar los reintentos la intención se marca como blocked. Un fallo de transporte significa que apenas se exploró; revise su traza (get_worker_trace) antes de reasignarla o cambiar de enfoque",
+      "blocking_limit": "La longitud del contexto alcanzó el límite estricto y la solicitud se bloqueó antes de enviarse; acote la intención o reduzca la salida de las herramientas",
+      "prompt_too_long": "El prompt es demasiado largo y se agotaron los reintentos de compactación; no se puede continuar",
+      "image_error": "El modelo actual no admite el contenido multimodal de este turno; cambie a un modelo con visión o evite que las herramientas devuelvan imágenes",
+      "stop_hook_prevented": "Un hook Stop impidió terminar este turno y luego no se pudo continuar; revise si las reglas Guard de la tarea son demasiado estrictas",
+      "hook_stopped": "Una herramienta o hook detuvo la ejecución, por ejemplo un objetivo fuera de alcance o un comando prohibido; revise la nota de bloqueo del último tool_result",
+      "aborted_streaming": "La ejecución se canceló mientras se transmitía la salida del modelo",
+      "aborted_tools": "La ejecución se canceló durante la ejecución de herramientas",
+      "context_canceled": "El context de la ejecución se canceló pero no se produjo ningún evento Terminal por debajo",
+      "unknown": "Estado final desconocido; puede que el harness haya añadido un TerminalReason, amplíe reasonHint"
+    },
+    "cause": {
+      "paused_by_user": {
+        "short": "El usuario pausó la tarea",
+        "text": "El usuario pausó la tarea mediante la API de control (POST /api/tasks/{id}/control, action=pause). Se canceló esta ejecución de Planner/Worker; las intenciones en curso vuelven a la frontera (open) y se reasignan y ejecutan desde el principio al reanudar"
+      },
+      "paused_by_orchestrator": {
+        "short": "El Agent de orquestación pausó la tarea",
+        "text": "El Agent de orquestación pausó esta tarea con la herramienta pause_task. Se canceló esta ejecución de Planner/Worker; las intenciones en curso vuelven a la frontera (open) y se ejecutan de nuevo al reanudar"
+      },
+      "task_deleted": {
+        "short": "Se eliminó la tarea",
+        "text": "La tarea se está eliminando (DELETE /api/tasks/{id}); la barrera de borrado canceló su Planner, Worker y Agent principal en ejecución, y los resultados de esta ejecución no se usarán"
+      },
+      "paused_on_reload": {
+        "short": "El backend restauró el estado de pausa de la tarea",
+        "text": "Al iniciar, el backend restauró la pausa de la tarea según el estado guardado en la base de datos. Se canceló esta ejecución; normalmente no hay ningún Agent en ejecución durante la restauración"
+      },
+      "goal_met": {
+        "short": "El planificador consideró cumplido el objetivo",
+        "text": "El planificador consideró cumplido el objetivo de la tarea, la marcó como done y canceló los Workers aún en ejecución; esas intenciones se marcan como stopped, no como fallidas"
+      },
+      "settle_drain_timeout": {
+        "short": "Se agotó la espera de cierre tras el tiempo límite",
+        "text": "Tras alcanzar el timeout, la tarea esperó a que los Workers cerraran con normalidad, pero la gracia de drenaje de 90 segundos no bastó y se cancelaron a la fuerza; las intenciones se marcan como exhausted y se conservan los hechos y activos ya registrados en el cierre"
+      },
+      "killed_by_planner": {
+        "short": "El planificador terminó esta intención",
+        "text": "El planificador terminó esta intención con kill_work, lo que suele indicar que se desvió o ya no vale la pena; la intención se marca como stopped y no se reasigna automáticamente"
+      },
+      "work_paused_by_user": {
+        "short": "El usuario pausó esta intención de Worker",
+        "text": "El usuario pausó el Worker en ejecución. Se canceló esta llamada y la intención pasa a paused; se conservan todas las intenciones, hechos, vulnerabilidades y actividad registrados, y se ejecuta desde el principio al reanudar"
+      },
+      "work_cancelled_by_user": {
+        "short": "El usuario eliminó esta intención de Worker",
+        "text": "El usuario eliminó el Worker en ejecución. Se canceló esta llamada; cuando el Worker sale de su sección de escritura, el servidor trata la intención según el modo elegido: el borrado lógico solo la marca como eliminada y conserva todo, el borrado definitivo elimina en cascada la intención y los nodos que dependen solo de ella"
+      },
+      "work_finished": {
+        "short": "El Worker terminó con normalidad y liberó su context",
+        "text": "El Worker terminó con normalidad y el motor liberó su context en detachWork. No es una interrupción; si aparece en un mensaje de interrupción, la cancelación compitió con el evento de cierre"
+      },
+      "paused_race_guard": {
+        "short": "Se rechazan nuevas ejecuciones mientras la tarea está en pausa",
+        "text": "Con la tarea en pausa, el motor se niega a emitir un nuevo context de ejecución para evitar que una carrera entre asignación y pausa inicie un Worker; las intenciones asignadas vuelven a la frontera"
+      },
+      "chat_stopped_by_user": {
+        "short": "El usuario detuvo este turno de conversación",
+        "text": "El usuario pulsó detener y terminó esta ejecución del Agent principal o de conversación. La actividad ya producida se conserva y puede enviar el siguiente mensaje"
+      },
+      "chat_paused_with_task": {
+        "short": "Pausar la tarea detuvo la conversación del Agent principal",
+        "text": "Al pausar la tarea, también se canceló la conversación del Agent principal en curso. La actividad ya producida se conserva; este mensaje no se repite automáticamente al reanudar"
+      },
+      "chat_turn_finished": {
+        "short": "Este turno terminó con normalidad y liberó su context",
+        "text": "Este turno de conversación terminó con normalidad y el servidor está liberando su context. No es una interrupción; si aparece en un mensaje de interrupción, la cancelación compitió con el evento de cierre"
+      },
+      "shutdown": {
+        "short": "El proceso del backend se está cerrando",
+        "text": "El proceso del backend recibió SIGINT o SIGTERM y se está reiniciando, actualizando o cerrando. Se cancelan todos los Agents en ejecución; las intenciones que quedan en running se restablecen a open y se ejecutan de nuevo tras reiniciar"
+      },
+      "run_hard_timeout": {
+        "short": "Saltó el tiempo límite estricto de una ejecución",
+        "text": "Una ejecución superó su presupuesto de tiempo y la gracia adicional, lo que indica que una solicitud al modelo o una herramienta no respondió durante mucho tiempo y no se pudo cerrar en un límite de turno normal. Revise la última llamada a herramienta sin resultado antes de la interrupción"
+      },
+      "queued_for_admission": {
+        "short": "La tarea espera admisión para ejecutarse",
+        "text": "La tarea espera la cola de concurrencia o que se confirme su estado de admisión, así que esta ejecución se detuvo; solo vuelve a asignar intenciones tras obtener un hueco de ejecución"
+      },
+      "llm_unavailable_queued": {
+        "short": "LLM no disponible, tarea en cola",
+        "text": "La tarea no puede resolver ahora un LLM de Planner/Worker utilizable y liberó su hueco de concurrencia; continuará en orden de cola cuando se recupere la configuración"
+      },
+      "deadline_exceeded": {
+        "short": "El context superior alcanzó su deadline",
+        "text": "El context superior alcanzó su deadline, pero quien lo configuró no adjuntó un motivo con nombre mediante WithTimeoutCause"
+      },
+      "canceled_no_cause": {
+        "short": "Quien canceló no adjuntó un motivo",
+        "text": "El context superior se canceló, pero quien canceló no adjuntó un motivo con nombre mediante context.WithCancelCause; registre el motivo en agent/cancelcause.go y conéctelo a ese punto de cancelación"
+      }
+    }
   }
 }

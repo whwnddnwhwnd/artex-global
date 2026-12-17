@@ -3854,5 +3854,138 @@
     "evidence": "证据",
     "rootCause": "根因分析",
     "remediation": "修复建议"
+  },
+  "terminalReason": {
+    "summary": {
+      "aborted": "（运行被中断：{cause}；停在{stage}{progress}，未完成）",
+      "budget": "（达到运行预算上限({reason})，已收尾写回事实{progress}；本次无文字总结）",
+      "noText": "（无文字总结，终态 {reason}：{hint}）",
+      "runError": "执行出错: {error}"
+    },
+    "stage": {
+      "streaming": "模型输出阶段",
+      "tools": "工具执行阶段",
+      "running": "执行过程中"
+    },
+    "progress": {
+      "prefix": "，已运行 {parts}",
+      "turns": "{n} 轮"
+    },
+    "noCause": "未能取得取消原因",
+    "detail": {
+      "state": "终态",
+      "abortReason": "中断原因",
+      "abortUnknown": "无法取得；取消方可能没有通过 context.WithCancelCause 附加具名原因",
+      "error": "底层错误",
+      "partial": "取消前已生成的部分输出",
+      "turns": "已执行",
+      "turnsValue": "{n} 轮模型回合",
+      "duration": "本次运行耗时",
+      "tokens": "累计 token",
+      "tokensValue": "输入 {i} / 输出 {o} / 缓存读 {cr} / 缓存写 {cw}",
+      "toolCalls": "工具调用",
+      "toolNone": "本次运行还没有发出工具调用就结束了",
+      "toolPending": "中断时正在执行的工具",
+      "toolPendingValue": "（已运行 {elapsed}，**未返回结果**）",
+      "toolDone": "中断前最后一个工具",
+      "toolDoneValue": "（已正常返回）"
+    },
+    "hint": {
+      "completed": "模型正常结束了本轮，但没有留下文字总结；事实和资产以本轮工具调用记录为准",
+      "max_turns": "达到步数上限(MaxTurns)：SDK 已执行收尾并写回事实和资产，意图会标记为 exhausted，供规划者换方向继续，而不是作为失败处理",
+      "timeout": "达到单次运行的墙钟预算(MaxDuration)：到点会打断在跑的工具并就地进收尾，把已识别的事实和资产写回，意图会标记为 exhausted",
+      "model_error": "模型或 API 调用失败（网络、鉴权、限流、供应商 5xx 等），重试用尽后意图标记为 blocked——传输层故障导致这条意图基本没真正探成；查其执行过程（get_worker_trace）后再决定重派或换法",
+      "blocking_limit": "上下文长度达到硬上限，请求在发出前被拦截；应收窄意图粒度或压缩工具返回",
+      "prompt_too_long": "提示词过长且上下文压缩重试已经用尽，无法继续执行",
+      "image_error": "当前模型不支持本轮多模态内容；请切换支持视觉的模型或避免工具返回图片",
+      "stop_hook_prevented": "Stop 钩子阻止本轮结束，随后未能继续；请检查任务 Guard 规则是否过严",
+      "hook_stopped": "工具或钩子主动停止继续执行，例如越界目标或禁用命令；请检查最后一条 tool_result 的拦截说明",
+      "aborted_streaming": "运行在模型输出流式生成阶段被取消",
+      "aborted_tools": "运行在工具执行阶段被取消",
+      "context_canceled": "运行的 context 已取消，但底层没有产生 Terminal 事件",
+      "unknown": "未知终态；harness 可能新增了 TerminalReason，请补充 reasonHint"
+    },
+    "cause": {
+      "paused_by_user": {
+        "short": "用户暂停了任务",
+        "text": "用户通过任务控制接口（POST /api/tasks/{id}/control，action=pause）暂停了任务。本次 Planner/Worker 运行被主动取消；运行中的意图会退回 frontier(open)，恢复任务后重新领取并从头执行"
+      },
+      "paused_by_orchestrator": {
+        "short": "编排 Agent 暂停了任务",
+        "text": "编排 Agent 调用了 pause_task 工具暂停本任务。本次 Planner/Worker 运行被主动取消；运行中的意图会退回 frontier(open)，恢复后重新执行"
+      },
+      "task_deleted": {
+        "short": "任务被删除",
+        "text": "任务正在删除（DELETE /api/tasks/{id}），删除屏障已取消该任务正在运行的 Planner、Worker 和主 Agent；本次运行结果不会再被使用"
+      },
+      "paused_on_reload": {
+        "short": "后端恢复了任务的暂停状态",
+        "text": "后端启动时根据数据库中持久化的状态恢复了任务暂停。本次运行被取消；正常情况下恢复阶段没有正在运行的 Agent"
+      },
+      "goal_met": {
+        "short": "规划者判定任务目标已达成",
+        "text": "规划者判定任务目标已达成并将任务置为 done，随后取消仍在运行的 Worker；这些意图会标记为 stopped，而不是失败"
+      },
+      "settle_drain_timeout": {
+        "short": "任务超时收尾的等待时间已用尽",
+        "text": "任务到达 timeout 后等待正在运行的 Worker 优雅收尾，但 90 秒 drain 宽限仍不足，因此执行硬取消；意图会标记为 exhausted，收尾阶段已经写入的事实和资产会保留"
+      },
+      "killed_by_planner": {
+        "short": "规划者终止了这条意图",
+        "text": "规划者调用 kill_work 主动终止了这条意图，通常表示方向跑偏或已无继续价值；意图会标记为 stopped，不会自动重新领取"
+      },
+      "work_paused_by_user": {
+        "short": "用户暂停了这条 Worker 意图",
+        "text": "用户暂停了正在运行的 Worker。本次调用被取消，意图转为 paused；已经登记的意图、事实、漏洞和活动记录全部保留，恢复后从头重新执行"
+      },
+      "work_cancelled_by_user": {
+        "short": "用户删除了这条 Worker 意图",
+        "text": "用户删除了正在运行的 Worker。本次调用被取消；Worker 退出写入区后，服务端按用户选择的删除模式处理该意图——假删除仅标记为已删除并保留全部产出，真删除会级联移除该意图及仅由它支撑的下游节点"
+      },
+      "work_finished": {
+        "short": "Worker 已正常结束并释放 context",
+        "text": "Worker 已正常结束，引擎在 detachWork 中释放其 context 资源。这不是运行中断；若它出现在中断消息中，说明取消与收场事件发生了竞态"
+      },
+      "paused_race_guard": {
+        "short": "任务暂停期间拒绝启动新运行",
+        "text": "任务处于暂停状态时，引擎拒绝发出新的执行 context，用于防止 claim 与暂停之间的竞态导致 Worker 继续启动；已领取的意图会退回 frontier"
+      },
+      "chat_stopped_by_user": {
+        "short": "用户停止了本轮对话",
+        "text": "用户点击了停止，主动中止本轮主 Agent 或会话 Agent 运行。已经产生的活动记录会保留，可以继续发送下一条消息"
+      },
+      "chat_paused_with_task": {
+        "short": "任务暂停并中止了主 Agent 对话",
+        "text": "用户暂停任务时，正在运行的主 Agent 对话也被同步取消。已经产生的活动记录会保留；恢复任务后不会自动重放本轮消息"
+      },
+      "chat_turn_finished": {
+        "short": "本轮对话已正常结束并释放 context",
+        "text": "本轮对话已正常结束，服务端正在释放该轮 context 资源。这不是运行中断；若它出现在中断消息中，说明取消与收场事件发生了竞态"
+      },
+      "shutdown": {
+        "short": "后端进程正在关闭",
+        "text": "后端进程收到 SIGINT 或 SIGTERM，正在重启、更新或关闭。所有运行中的 Agent 会被取消；重启后残留的 running 意图会重置为 open 并重新执行"
+      },
+      "run_hard_timeout": {
+        "short": "单次运行的硬超时兜底已触发",
+        "text": "单次运行超过软墙钟预算及额外宽限，说明模型请求或某个工具长时间没有返回，导致正常的回合边界收尾无法执行。请重点检查中断前最后一个未返回的工具调用"
+      },
+      "queued_for_admission": {
+        "short": "任务等待运行准入",
+        "text": "任务正在等待并发队列或准入状态提交，本次执行已停止；只有获得运行槽后才会重新领取意图"
+      },
+      "llm_unavailable_queued": {
+        "short": "LLM 不可用，任务进入等待队列",
+        "text": "任务当前无法解析可运行的 Planner/Worker LLM，已释放并发槽；配置恢复后按队列顺序继续"
+      },
+      "deadline_exceeded": {
+        "short": "上游 context 到达 deadline",
+        "text": "上游 context 到达 deadline，但设置方没有通过 WithTimeoutCause 附加具名原因"
+      },
+      "canceled_no_cause": {
+        "short": "取消方未附加具名原因",
+        "text": "上游 context 被取消，但取消方没有通过 context.WithCancelCause 附加具名原因；请在 agent/cancelcause.go 登记原因并接入该取消点"
+      }
+    }
   }
 }
