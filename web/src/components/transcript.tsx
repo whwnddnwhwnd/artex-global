@@ -687,7 +687,12 @@ function AnswerBlock({ step, getDetail }: { step: Activity; getDetail: (seq: num
           (step.is_error ? "text-sm text-red-600 dark:text-red-400" : "")
         }
       >
-        {step.is_error ? <span className="whitespace-pre-wrap">{text}</span> : <Markdown text={text} />}
+        {/* 번역된 종료·중단 상세는 Markdown 목록이라 오류 행이어도 Markdown 으로 그린다. */}
+        {step.is_error && localized == null ? (
+          <span className="whitespace-pre-wrap">{text}</span>
+        ) : (
+          <Markdown text={text} />
+        )}
       </div>
       <ActivityTime ts={step.ts} />
     </div>
