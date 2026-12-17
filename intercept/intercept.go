@@ -533,7 +533,7 @@ func (i *Interceptor) Match(toolName string, input []byte) (Decision, bool) {
 	if err != nil {
 		return Decision{
 			Action:  "ask",
-			Message: "차단 규칙을 읽지 못해 안전 우선 정책에 따라 사람 확인으로 넘깁니다: " + err.Error(),
+			Message: "차단 규칙 읽기 실패: 안전 우선 정책에 따라 사람 확인으로 넘깁니다: " + err.Error(),
 		}, true
 	}
 	if len(rules) == 0 {
